@@ -1,6 +1,6 @@
 <div class="table-wrap">
 <table>
-    <thead><tr><th>Name</th><th>Company</th><th>Job title</th><th>Email</th><th>Phone</th></tr></thead>
+    <thead><tr><th>ชื่อ</th><th>บริษัท</th><th>ตำแหน่ง</th><th>อีเมล</th><th>เบอร์โทร</th></tr></thead>
     <tbody>
     {% for contact in contacts %}
         <tr>
@@ -11,7 +11,7 @@
             <td>{{ contact.phone ?? '—' }}</td>
         </tr>
     {% else %}
-        <tr><td colspan="5" class="empty">{{ empty|default('No contacts yet.') }}</td></tr>
+        <tr><td colspan="5" class="empty">{{ empty|default('ยังไม่มีผู้ติดต่อ') }}</td></tr>
     {% endfor %}
     </tbody>
 </table>

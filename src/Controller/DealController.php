@@ -73,7 +73,7 @@ final class DealController extends AbstractController
             ?? throw $this->createNotFoundException('Unknown deal stage.');
         $deal->setStage($stage);
         $em->flush();
-        $this->addFlash('success', sprintf('Moved to %s.', $stage->label()));
+        $this->addFlash('success', sprintf('ย้ายไปขั้น “%s” แล้ว', $stage->label()));
 
         return $this->redirectToRoute('app_deal_show', ['id' => $deal->getId()], Response::HTTP_SEE_OTHER);
     }
@@ -85,7 +85,7 @@ final class DealController extends AbstractController
 
         $em->remove($deal);
         $em->flush();
-        $this->addFlash('success', 'Deal deleted.');
+        $this->addFlash('success', 'ลบดีลแล้ว');
 
         return $this->redirectToRoute('app_deal_index', [], Response::HTTP_SEE_OTHER);
     }
@@ -97,7 +97,7 @@ final class DealController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($deal);
             $em->flush();
-            $this->addFlash('success', 'Deal saved.');
+            $this->addFlash('success', 'บันทึกดีลแล้ว');
 
             return $this->redirectToRoute('app_deal_show', ['id' => $deal->getId()], Response::HTTP_SEE_OTHER);
         }

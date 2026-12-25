@@ -1,0 +1,5 @@
+# Replaces the Thai messages shipped with Symfony with plainer wording.
+'Invalid credentials.': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
+'Invalid CSRF token.': 'หน้านี้หมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง'
+'Too many failed login attempts, please try again in %minutes% minute.': 'เข้าสู่ระบบผิดหลายครั้งเกินไป กรุณาลองใหม่ในอีก %minutes% นาที'
+'Too many failed login attempts, please try again in %minutes% minutes.': 'เข้าสู่ระบบผิดหลายครั้งเกินไป กรุณาลองใหม่ในอีก %minutes% นาที'

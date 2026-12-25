@@ -53,7 +53,7 @@ final class CompanyController extends AbstractController
 
         $em->remove($company);
         $em->flush();
-        $this->addFlash('success', 'Company deleted.');
+        $this->addFlash('success', 'ลบบริษัทแล้ว');
 
         return $this->redirectToRoute('app_company_index', [], Response::HTTP_SEE_OTHER);
     }
@@ -65,7 +65,7 @@ final class CompanyController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($company);
             $em->flush();
-            $this->addFlash('success', 'Company saved.');
+            $this->addFlash('success', 'บันทึกบริษัทแล้ว');
 
             return $this->redirectToRoute('app_company_show', ['id' => $company->getId()], Response::HTTP_SEE_OTHER);
         }

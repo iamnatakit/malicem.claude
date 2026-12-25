@@ -57,7 +57,7 @@ final class ContactController extends AbstractController
 
         $em->remove($contact);
         $em->flush();
-        $this->addFlash('success', 'Contact deleted.');
+        $this->addFlash('success', 'ลบผู้ติดต่อแล้ว');
 
         return $this->redirectToRoute('app_contact_index', [], Response::HTTP_SEE_OTHER);
     }
@@ -69,7 +69,7 @@ final class ContactController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($contact);
             $em->flush();
-            $this->addFlash('success', 'Contact saved.');
+            $this->addFlash('success', 'บันทึกผู้ติดต่อแล้ว');
 
             return $this->redirectToRoute('app_contact_show', ['id' => $contact->getId()], Response::HTTP_SEE_OTHER);
         }

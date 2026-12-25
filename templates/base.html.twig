@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,12 +12,12 @@
             {% set route = app.current_route|default('') %}
             <header class="topbar">
                 <a class="brand" href="{{ path('app_dashboard') }}">Malicem CRM</a>
-                <nav aria-label="Main">
-                    {% for prefix, label in {app_dashboard: 'Dashboard', app_company: 'Companies', app_contact: 'Contacts', app_deal: 'Deals'} %}
+                <nav aria-label="เมนูหลัก">
+                    {% for prefix, label in {app_dashboard: 'ภาพรวม', app_company: 'บริษัท', app_contact: 'ผู้ติดต่อ', app_deal: 'ดีล'} %}
                         <a href="{{ path(prefix == 'app_dashboard' ? prefix : prefix ~ '_index') }}"{% if route starts with prefix %} aria-current="page"{% endif %}>{{ label }}</a>
                     {% endfor %}
                 </nav>
-                <span class="account">{{ app.user.userIdentifier }} <a href="{{ logout_path('main') }}">Sign out</a></span>
+                <span class="account">{{ app.user.userIdentifier }} <a href="{{ logout_path('main') }}">ออกจากระบบ</a></span>
             </header>
         {% endif %}
         <main>

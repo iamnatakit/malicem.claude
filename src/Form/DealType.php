@@ -23,25 +23,27 @@ final class DealType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('title', TextType::class)
-            ->add('amount', NumberType::class, ['input' => 'string', 'scale' => 2, 'html5' => true, 'attr' => ['min' => 0, 'step' => '0.01']])
-            ->add('stage', EnumType::class, ['class' => DealStage::class, 'choice_label' => static fn (DealStage $stage) => $stage->label()])
-            ->add('expectedCloseDate', DateType::class, ['widget' => 'single_text', 'input' => 'datetime_immutable', 'required' => false])
+            ->add('title', TextType::class, ['label' => 'ชื่อดีล'])
+            ->add('amount', NumberType::class, ['label' => 'มูลค่า', 'input' => 'string', 'scale' => 2, 'html5' => true, 'attr' => ['min' => 0, 'step' => '0.01']])
+            ->add('stage', EnumType::class, ['label' => 'ขั้น', 'class' => DealStage::class, 'choice_label' => static fn (DealStage $stage) => $stage->label()])
+            ->add('expectedCloseDate', DateType::class, ['label' => 'วันที่คาดว่าจะปิด', 'widget' => 'single_text', 'input' => 'datetime_immutable', 'required' => false])
             ->add('company', EntityType::class, [
+                'label' => 'บริษัท',
                 'class' => Company::class,
                 'choice_label' => 'name',
                 'query_builder' => static fn (CompanyRepository $r) => $r->createQueryBuilder('c')->orderBy('c.name'),
-                'placeholder' => 'No company',
+                'placeholder' => 'ไม่ระบุบริษัท',
                 'required' => false,
             ])
             ->add('contact', EntityType::class, [
+                'label' => 'ผู้ติดต่อ',
                 'class' => Contact::class,
                 'choice_label' => 'fullName',
                 'query_builder' => static fn (ContactRepository $r) => $r->createQueryBuilder('c')->orderBy('c.lastName')->addOrderBy('c.firstName'),
-                'placeholder' => 'No contact',
+                'placeholder' => 'ไม่ระบุผู้ติดต่อ',
                 'required' => false,
             ])
-            ->add('notes', TextareaType::class, ['required' => false, 'attr' => ['rows' => 5]]);
+            ->add('notes', TextareaType::class, ['label' => 'บันทึกเพิ่มเติม', 'required' => false, 'attr' => ['rows' => 5]]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

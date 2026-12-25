@@ -13,7 +13,14 @@ enum DealStage: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Lead => 'ลูกค้ามุ่งหวัง',
+            self::Qualified => 'ผ่านการคัดกรอง',
+            self::Proposal => 'เสนอราคา',
+            self::Negotiation => 'เจรจาต่อรอง',
+            self::Won => 'ปิดการขายได้',
+            self::Lost => 'ปิดการขายไม่ได้',
+        };
     }
 
     public function isOpen(): bool

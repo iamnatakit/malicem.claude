@@ -27,11 +27,11 @@ final class SecurityTest extends CrmTestCase
     public function testSignInIgnoresEmailCaseAndSignOutEndsTheSession(): void
     {
         $this->client->request('GET', '/login');
-        $this->client->submitForm('Sign in', ['_username' => 'ADA@example.com', '_password' => self::PASSWORD]);
+        $this->client->submitForm('เข้าสู่ระบบ', ['_username' => 'ADA@example.com', '_password' => self::PASSWORD]);
         $this->client->followRedirect();
-        self::assertSelectorTextContains('h1', 'Dashboard');
+        self::assertSelectorTextContains('h1', 'ภาพรวม');
 
-        $this->client->clickLink('Sign out');
+        $this->client->clickLink('ออกจากระบบ');
         $this->client->request('GET', '/');
         self::assertResponseRedirects('http://localhost/login');
     }
@@ -39,21 +39,21 @@ final class SecurityTest extends CrmTestCase
     public function testWrongPasswordIsRejected(): void
     {
         $this->client->request('GET', '/login');
-        $this->client->submitForm('Sign in', ['_username' => self::EMAIL, '_password' => 'wrong']);
+        $this->client->submitForm('เข้าสู่ระบบ', ['_username' => self::EMAIL, '_password' => 'wrong']);
         $this->client->followRedirect();
 
-        self::assertSelectorTextContains('[role=alert]', 'Invalid credentials.');
+        self::assertSelectorTextContains('[role=alert]', 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
     }
 
     public function testRepeatedFailuresAreThrottled(): void
     {
         for ($i = 0; $i < 6; ++$i) {
             $this->client->request('GET', '/login');
-            $this->client->submitForm('Sign in', ['_username' => self::EMAIL, '_password' => 'wrong']);
+            $this->client->submitForm('เข้าสู่ระบบ', ['_username' => self::EMAIL, '_password' => 'wrong']);
         }
         $this->client->followRedirect();
 
-        self::assertSelectorTextContains('[role=alert]', 'Too many failed login attempts');
+        self::assertSelectorTextContains('[role=alert]', 'เข้าสู่ระบบผิดหลายครั้งเกินไป');
     }
 
     public function testCreateUserCommand(): void

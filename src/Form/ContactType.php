@@ -19,19 +19,20 @@ final class ContactType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('firstName', TextType::class)
-            ->add('lastName', TextType::class)
-            ->add('email', EmailType::class, ['required' => false])
-            ->add('phone', TelType::class, ['required' => false])
-            ->add('jobTitle', TextType::class, ['required' => false])
+            ->add('firstName', TextType::class, ['label' => 'ชื่อ'])
+            ->add('lastName', TextType::class, ['label' => 'นามสกุล'])
+            ->add('email', EmailType::class, ['label' => 'อีเมล', 'required' => false])
+            ->add('phone', TelType::class, ['label' => 'เบอร์โทร', 'required' => false])
+            ->add('jobTitle', TextType::class, ['label' => 'ตำแหน่ง', 'required' => false])
             ->add('company', EntityType::class, [
+                'label' => 'บริษัท',
                 'class' => Company::class,
                 'choice_label' => 'name',
                 'query_builder' => static fn (CompanyRepository $r) => $r->createQueryBuilder('c')->orderBy('c.name'),
-                'placeholder' => 'No company',
+                'placeholder' => 'ไม่ระบุบริษัท',
                 'required' => false,
             ])
-            ->add('notes', TextareaType::class, ['required' => false, 'attr' => ['rows' => 5]]);
+            ->add('notes', TextareaType::class, ['label' => 'บันทึกเพิ่มเติม', 'required' => false, 'attr' => ['rows' => 5]]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

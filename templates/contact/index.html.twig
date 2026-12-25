@@ -1,8 +1,8 @@
 {% extends 'base.html.twig' %}
-{% block title %}Contacts{% endblock %}
+{% block title %}ผู้ติดต่อ{% endblock %}
 {% block body %}
-    <div class="heading"><h1>Contacts</h1><a class="button" href="{{ path('app_contact_new') }}">New contact</a></div>
-    {{ include('_partials/search.html.twig', {placeholder: 'Search name, email or company'}) }}
-    {{ include('_partials/contacts.html.twig', {contacts: page.items, empty: q ? 'No contacts match your search.' : 'No contacts yet.'}) }}
+    <div class="heading"><h1>ผู้ติดต่อ</h1><a class="button" href="{{ path('app_contact_new') }}">เพิ่มผู้ติดต่อ</a></div>
+    {{ include('_partials/search.html.twig', {placeholder: 'ค้นหาชื่อ อีเมล หรือบริษัท'}) }}
+    {{ include('_partials/contacts.html.twig', {contacts: page.items, empty: q ? 'ไม่พบผู้ติดต่อที่ค้นหา' : 'ยังไม่มีผู้ติดต่อ'}) }}
     {{ include('_partials/pagination.html.twig') }}
 {% endblock %}

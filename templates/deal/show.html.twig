@@ -4,24 +4,24 @@
     <div class="heading">
         <h1>{{ deal.title }}</h1>
         <div class="actions">
-            <a class="button secondary" href="{{ path('app_deal_edit', {id: deal.id}) }}">Edit</a>
-            {{ include('_partials/delete.html.twig', {type: 'deal', id: deal.id}) }}
+            <a class="button secondary" href="{{ path('app_deal_edit', {id: deal.id}) }}">แก้ไข</a>
+            {{ include('_partials/delete.html.twig', {type: 'deal', label: 'ดีล', id: deal.id}) }}
         </div>
     </div>
     <dl class="card details">
-        <div><dt>Amount</dt><dd>{{ deal.amount|format_currency(app_currency) }}</dd></div>
-        <div><dt>Stage</dt><dd><span class="stage {{ deal.stage.value }}">{{ deal.stage.label }}</span></dd></div>
-        <div><dt>Expected close</dt><dd>{{ deal.expectedCloseDate ? deal.expectedCloseDate|date('j M Y') : '—' }}</dd></div>
-        <div><dt>Company</dt><dd>{% if deal.company %}<a href="{{ path('app_company_show', {id: deal.company.id}) }}">{{ deal.company.name }}</a>{% else %}—{% endif %}</dd></div>
-        <div><dt>Contact</dt><dd>{% if deal.contact %}<a href="{{ path('app_contact_show', {id: deal.contact.id}) }}">{{ deal.contact.fullName }}</a>{% else %}—{% endif %}</dd></div>
-        <div><dt>Notes</dt><dd class="prewrap">{{ deal.notes ?? '—' }}</dd></div>
+        <div><dt>มูลค่า</dt><dd>{{ deal.amount|format_currency(app_currency) }}</dd></div>
+        <div><dt>ขั้น</dt><dd><span class="stage {{ deal.stage.value }}">{{ deal.stage.label }}</span></dd></div>
+        <div><dt>คาดว่าจะปิด</dt><dd>{{ deal.expectedCloseDate ? deal.expectedCloseDate|format_date('medium') : '—' }}</dd></div>
+        <div><dt>บริษัท</dt><dd>{% if deal.company %}<a href="{{ path('app_company_show', {id: deal.company.id}) }}">{{ deal.company.name }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>ผู้ติดต่อ</dt><dd>{% if deal.contact %}<a href="{{ path('app_contact_show', {id: deal.contact.id}) }}">{{ deal.contact.fullName }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>บันทึกเพิ่มเติม</dt><dd class="prewrap">{{ deal.notes ?? '—' }}</dd></div>
     </dl>
     <form class="search" method="post" action="{{ path('app_deal_stage', {id: deal.id}) }}">
         <input type="hidden" name="_token" value="{{ csrf_token('stage' ~ deal.id) }}">
-        <label for="stage">Move to</label>
+        <label for="stage">ย้ายไปขั้น</label>
         <select id="stage" name="stage">
             {% for stage in stages %}<option value="{{ stage.value }}"{% if stage == deal.stage %} selected{% endif %}>{{ stage.label }}</option>{% endfor %}
         </select>
-        <button class="secondary">Move</button>
+        <button class="secondary">ย้าย</button>
     </form>
 {% endblock %}

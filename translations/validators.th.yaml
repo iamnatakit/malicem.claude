@@ -1,0 +1,12 @@
+# Replaces or completes the Thai messages shipped with Symfony.
+'This value should not be blank.': 'กรุณากรอกข้อมูลช่องนี้'
+'This value is not a valid email address.': 'รูปแบบอีเมลไม่ถูกต้อง'
+'This value is not a valid URL.': 'รูปแบบเว็บไซต์ไม่ถูกต้อง'
+'This URL is missing a top-level domain.': 'เว็บไซต์ต้องมีโดเมนครบ เช่น example.com'
+'Please enter a valid email address.': 'รูปแบบอีเมลไม่ถูกต้อง'
+'Please enter a valid URL.': 'รูปแบบเว็บไซต์ไม่ถูกต้อง'
+'Please enter a valid date.': 'กรุณากรอกวันที่ให้ถูกต้อง'
+'Please enter a number.': 'กรุณากรอกเป็นตัวเลข'
+'Please provide a valid phone number.': 'กรุณากรอกเบอร์โทรให้ถูกต้อง'
+'The selected choice is invalid.': 'ตัวเลือกที่เลือกไม่ถูกต้อง'
+'The CSRF token is invalid. Please try to resubmit the form.': 'แบบฟอร์มหมดอายุ กรุณาส่งใหม่อีกครั้ง'

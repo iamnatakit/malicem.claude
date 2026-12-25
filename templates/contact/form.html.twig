@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% set heading = contact.id ? 'Edit contact' : 'New contact' %}
+{% set heading = contact.id ? 'แก้ไขผู้ติดต่อ' : 'เพิ่มผู้ติดต่อ' %}
 {% block title %}{{ heading }}{% endblock %}
 {% block body %}
     <h1>{{ heading }}</h1>
@@ -7,8 +7,8 @@
         {{ form_errors(form) }}
         {{ form_rest(form) }}
         <div class="actions">
-            <button>Save</button>
-            <a href="{{ contact.id ? path('app_contact_show', {id: contact.id}) : path('app_contact_index') }}">Cancel</a>
+            <button>บันทึก</button>
+            <a href="{{ contact.id ? path('app_contact_show', {id: contact.id}) : path('app_contact_index') }}">ยกเลิก</a>
         </div>
     {{ form_end(form) }}
 {% endblock %}

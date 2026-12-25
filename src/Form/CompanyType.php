@@ -16,11 +16,11 @@ final class CompanyType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('name', TextType::class)
-            ->add('website', UrlType::class, ['required' => false, 'default_protocol' => 'https'])
-            ->add('phone', TelType::class, ['required' => false])
-            ->add('industry', TextType::class, ['required' => false])
-            ->add('notes', TextareaType::class, ['required' => false, 'attr' => ['rows' => 5]]);
+            ->add('name', TextType::class, ['label' => 'ชื่อบริษัท'])
+            ->add('website', UrlType::class, ['label' => 'เว็บไซต์', 'required' => false, 'default_protocol' => 'https'])
+            ->add('phone', TelType::class, ['label' => 'เบอร์โทร', 'required' => false])
+            ->add('industry', TextType::class, ['label' => 'อุตสาหกรรม', 'required' => false])
+            ->add('notes', TextareaType::class, ['label' => 'บันทึกเพิ่มเติม', 'required' => false, 'attr' => ['rows' => 5]]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

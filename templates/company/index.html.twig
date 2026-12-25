@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
-{% block title %}Companies{% endblock %}
+{% block title %}บริษัท{% endblock %}
 {% block body %}
-    <div class="heading"><h1>Companies</h1><a class="button" href="{{ path('app_company_new') }}">New company</a></div>
-    {{ include('_partials/search.html.twig', {placeholder: 'Search name or industry'}) }}
+    <div class="heading"><h1>บริษัท</h1><a class="button" href="{{ path('app_company_new') }}">เพิ่มบริษัท</a></div>
+    {{ include('_partials/search.html.twig', {placeholder: 'ค้นหาชื่อหรืออุตสาหกรรม'}) }}
     <div class="table-wrap">
     <table>
-        <thead><tr><th>Name</th><th>Industry</th><th>Phone</th><th>Website</th></tr></thead>
+        <thead><tr><th>ชื่อ</th><th>อุตสาหกรรม</th><th>เบอร์โทร</th><th>เว็บไซต์</th></tr></thead>
         <tbody>
         {% for company in page.items %}
             <tr>
@@ -15,7 +15,7 @@
                 <td>{{ company.website ?? '—' }}</td>
             </tr>
         {% else %}
-            <tr><td colspan="4" class="empty">{{ q ? 'No companies match your search.' : 'No companies yet.' }}</td></tr>
+            <tr><td colspan="4" class="empty">{{ q ? 'ไม่พบบริษัทที่ค้นหา' : 'ยังไม่มีบริษัท' }}</td></tr>
         {% endfor %}
         </tbody>
     </table>

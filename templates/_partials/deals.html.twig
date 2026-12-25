@@ -1,17 +1,17 @@
 <div class="table-wrap">
 <table>
-    <thead><tr><th>Deal</th><th>Company</th><th>Stage</th><th>Expected close</th><th class="num">Amount</th></tr></thead>
+    <thead><tr><th>ดีล</th><th>บริษัท</th><th>ขั้น</th><th>คาดว่าจะปิด</th><th class="num">มูลค่า</th></tr></thead>
     <tbody>
     {% for deal in deals %}
         <tr>
             <td><a href="{{ path('app_deal_show', {id: deal.id}) }}">{{ deal.title }}</a></td>
             <td>{{ deal.company.name|default('—') }}</td>
             <td><span class="stage {{ deal.stage.value }}">{{ deal.stage.label }}</span></td>
-            <td>{{ deal.expectedCloseDate ? deal.expectedCloseDate|date('j M Y') : '—' }}</td>
+            <td>{{ deal.expectedCloseDate ? deal.expectedCloseDate|format_date('medium') : '—' }}</td>
             <td class="num">{{ deal.amount|format_currency(app_currency) }}</td>
         </tr>
     {% else %}
-        <tr><td colspan="5" class="empty">{{ empty|default('No deals yet.') }}</td></tr>
+        <tr><td colspan="5" class="empty">{{ empty|default('ยังไม่มีดีล') }}</td></tr>
     {% endfor %}
     </tbody>
 </table>

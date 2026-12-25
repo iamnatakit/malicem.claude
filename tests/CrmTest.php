@@ -18,22 +18,22 @@ final class CrmTest extends CrmTestCase
     public function testCreateCompanyThenContactThenDeal(): void
     {
         $this->client->request('GET', '/companies/new');
-        $this->client->submitForm('Save', ['company[name]' => 'Acme', 'company[website]' => 'acme.example.com']);
+        $this->client->submitForm('บันทึก', ['company[name]' => 'Acme', 'company[website]' => 'acme.example.com']);
         $this->client->followRedirect();
         self::assertSelectorTextContains('h1', 'Acme');
         self::assertSelectorExists('a[href="https://acme.example.com"]');
 
-        // "Add contact" preselects the company, and "Add deal" on the contact preselects both.
-        $this->client->clickLink('Add contact');
-        $this->client->submitForm('Save', ['contact[firstName]' => 'Grace', 'contact[lastName]' => 'Hopper']);
+        // "เพิ่มผู้ติดต่อ" preselects the company, and "เพิ่มดีล" on the contact preselects both.
+        $this->client->clickLink('เพิ่มผู้ติดต่อ');
+        $this->client->submitForm('บันทึก', ['contact[firstName]' => 'Grace', 'contact[lastName]' => 'Hopper']);
         $this->client->followRedirect();
         self::assertSelectorTextContains('h1', 'Grace Hopper');
 
-        $this->client->clickLink('Add deal');
-        $this->client->submitForm('Save', ['deal[title]' => 'Big order', 'deal[amount]' => '1234.50', 'deal[expectedCloseDate]' => '2027-01-31']);
+        $this->client->clickLink('เพิ่มดีล');
+        $this->client->submitForm('บันทึก', ['deal[title]' => 'Big order', 'deal[amount]' => '1234.50', 'deal[expectedCloseDate]' => '2027-01-31']);
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.details', '$1,234.50');
-        self::assertSelectorTextContains('.details', '31 Jan 2027');
+        self::assertSelectorTextContains('.details', '฿1,234.50');
+        self::assertSelectorTextContains('.details', '31 ม.ค. 2027');
 
         $deal = $this->em->getRepository(Deal::class)->findOneBy(['title' => 'Big order']);
         self::assertSame('Acme', $deal->getCompany()->getName());
@@ -43,17 +43,26 @@ final class CrmTest extends CrmTestCase
     public function testInvalidInputIsReportedAndNotSaved(): void
     {
         $this->client->request('GET', '/companies/new');
-        $this->client->submitForm('Save', ['company[name]' => '', 'company[website]' => 'javascript:alert(1)']);
+        $this->client->submitForm('บันทึก', ['company[name]' => '', 'company[website]' => 'javascript:alert(1)']);
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorCount(2, '[aria-invalid]');
+        self::assertSelectorTextContains('#company_name_error', 'กรุณากรอกข้อมูลช่องนี้');
+        self::assertSelectorTextContains('#company_website_error', 'รูปแบบเว็บไซต์ไม่ถูกต้อง');
 
         $this->client->request('GET', '/deals/new');
-        $this->client->submitForm('Save', ['deal[title]' => 'Bad', 'deal[amount]' => '-5']);
+        $this->client->submitForm('บันทึก', ['deal[title]' => 'Bad', 'deal[amount]' => '-5']);
         self::assertResponseStatusCodeSame(422);
 
         $this->client->request('GET', '/deals/new');
-        $this->client->submitForm('Save', ['deal[title]' => 'Bad', 'deal[amount]' => '']);
+        $this->client->submitForm('บันทึก', ['deal[title]' => 'Bad', 'deal[amount]' => 'abc', 'deal[expectedCloseDate]' => 'abc']);
         self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('#deal_amount_error', 'กรุณากรอกเป็นตัวเลข');
+        self::assertSelectorTextContains('#deal_expectedCloseDate_error', 'กรุณากรอกวันที่ให้ถูกต้อง');
+
+        $this->client->request('GET', '/deals/new');
+        $this->client->submitForm('บันทึก', ['deal[title]' => 'Bad', 'deal[amount]' => '']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('#deal_amount_error', 'กรุณากรอกข้อมูลช่องนี้');
 
         self::assertSame(0, $this->em->getRepository(Company::class)->count());
         self::assertSame(0, $this->em->getRepository(Deal::class)->count());
@@ -65,7 +74,7 @@ final class CrmTest extends CrmTestCase
         $this->save($contact);
 
         $this->client->request('GET', '/contacts/'.$contact->getId().'/edit');
-        $this->client->submitForm('Save', ['contact[lastName]' => 'Hopper']);
+        $this->client->submitForm('บันทึก', ['contact[lastName]' => 'Hopper']);
         $this->client->followRedirect();
 
         self::assertSelectorTextContains('h1', 'Grace Hopper');
@@ -83,7 +92,7 @@ final class CrmTest extends CrmTestCase
         $this->client->request('GET', '/contacts?q=grace+hop');
         self::assertSelectorCount(1, 'tbody a');
         $this->client->request('GET', '/deals?q=nothing');
-        self::assertSelectorTextContains('tbody', 'No deals match this filter.');
+        self::assertSelectorTextContains('tbody', 'ไม่พบดีลตามเงื่อนไขนี้');
     }
 
     public function testListsArePaginated(): void
@@ -92,9 +101,9 @@ final class CrmTest extends CrmTestCase
 
         $this->client->request('GET', '/companies?q=company');
         self::assertSelectorCount(25, 'tbody tr');
-        $this->client->clickLink('Next');
+        $this->client->clickLink('ถัดไป');
         self::assertSelectorCount(5, 'tbody tr');
-        self::assertSelectorTextContains('.pagination', 'Page 2 of 2');
+        self::assertSelectorTextContains('.pagination', 'หน้า 2 จาก 2');
 
         $this->client->request('GET', '/companies?page=999');
         self::assertSelectorCount(5, 'tbody tr');
@@ -106,17 +115,17 @@ final class CrmTest extends CrmTestCase
         $this->save($deal, $this->deal('Small order', '99.50'));
 
         $this->client->request('GET', '/');
-        self::assertSelectorTextContains('.stats', '$1,099.75');
+        self::assertSelectorTextContains('.stats', '฿1,099.75');
 
         $this->client->request('GET', '/deals/'.$deal->getId());
-        $this->client->submitForm('Move', ['stage' => 'won']);
+        $this->client->submitForm('ย้าย', ['stage' => 'won']);
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.details', 'Won');
+        self::assertSelectorTextContains('.details', 'ปิดการขายได้');
 
         $this->client->request('GET', '/');
-        self::assertSelectorTextContains('.stats > div:nth-child(1)', '$99.50');
-        self::assertSelectorTextContains('.stats > div:nth-child(2)', '$1,000.25');
-        // The won deal is no longer in "Closing soonest".
+        self::assertSelectorTextContains('.stats > div:nth-child(1)', '฿99.50');
+        self::assertSelectorTextContains('.stats > div:nth-child(2)', '฿1,000.25');
+        // The won deal is no longer in "ใกล้ปิดที่สุด".
         self::assertSelectorTextNotContains('main', 'Big order');
 
         $this->client->request('GET', '/deals?stage=won');
@@ -132,7 +141,7 @@ final class CrmTest extends CrmTestCase
         $this->em->clear();
 
         $this->client->request('GET', '/companies/'.$company->getId());
-        $this->client->submitForm('Delete');
+        $this->client->submitForm('ลบ');
         self::assertResponseRedirects('/companies');
 
         $this->em->clear();

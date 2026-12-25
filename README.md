@@ -22,13 +22,14 @@ Defaults are in `.env`. Override them in `.env.local`, which git ignores.
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | SQLite file by default; `.env` has PostgreSQL and MySQL examples |
-| `APP_CURRENCY` | Currency code for all deal amounts, `USD` by default |
+| `APP_CURRENCY` | Currency code for all deal amounts, `THB` by default |
 | `APP_SECRET` | Must be set to a long random value in production |
 
 In production, also set `APP_ENV=prod` and run `php bin/console asset-map:compile` on each deploy.
 
 ## How it works
 
+- The interface is in Thai. Page text is in `templates/`, `src/Form/` and `src/Enum/DealStage.php`; validation and sign-in messages are in `translations/`.
 - Every signed-in user can see and edit every record. There are no per-user permissions yet.
 - Deals move through Lead, Qualified, Proposal and Negotiation, and end as Won or Lost (`src/Enum/DealStage.php`).
 - Deleting a company or contact keeps its related records and only removes the link.
