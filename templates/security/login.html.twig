@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+    <form class="card login" method="post">
+        <h1>Malicem CRM</h1>
+        {% if error %}<p class="flash error" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>{% endif %}
+        <div class="field"><label for="username">Email</label><input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="username" required autofocus></div>
+        <div class="field"><label for="password">Password</label><input type="password" id="password" name="_password" autocomplete="current-password" required></div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button>Sign in</button>
+    </form>
+{% endblock %}

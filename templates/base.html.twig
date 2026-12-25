@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}CRM{% endblock %} · Malicem CRM</title>
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        <script type="module" src="{{ asset('app.js') }}"></script>
+    </head>
+    <body>
+        {% if app.user %}
+            {% set route = app.current_route|default('') %}
+            <header class="topbar">
+                <a class="brand" href="{{ path('app_dashboard') }}">Malicem CRM</a>
+                <nav aria-label="Main">
+                    {% for prefix, label in {app_dashboard: 'Dashboard', app_company: 'Companies', app_contact: 'Contacts', app_deal: 'Deals'} %}
+                        <a href="{{ path(prefix == 'app_dashboard' ? prefix : prefix ~ '_index') }}"{% if route starts with prefix %} aria-current="page"{% endif %}>{{ label }}</a>
+                    {% endfor %}
+                </nav>
+                <span class="account">{{ app.user.userIdentifier }} <a href="{{ logout_path('main') }}">Sign out</a></span>
+            </header>
+        {% endif %}
+        <main>
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}<p class="flash {{ type }}" role="status">{{ message }}</p>{% endfor %}
+            {% endfor %}
+            {% block body %}{% endblock %}
+        </main>
+    </body>
+</html>

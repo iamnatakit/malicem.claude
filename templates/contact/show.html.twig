@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ contact.fullName }}{% endblock %}
+{% block body %}
+    <div class="heading">
+        <h1>{{ contact.fullName }}</h1>
+        <div class="actions">
+            <a class="button secondary" href="{{ path('app_contact_edit', {id: contact.id}) }}">Edit</a>
+            {{ include('_partials/delete.html.twig', {type: 'contact', id: contact.id}) }}
+        </div>
+    </div>
+    <dl class="card details">
+        <div><dt>Company</dt><dd>{% if contact.company %}<a href="{{ path('app_company_show', {id: contact.company.id}) }}">{{ contact.company.name }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>Job title</dt><dd>{{ contact.jobTitle ?? '—' }}</dd></div>
+        <div><dt>Email</dt><dd>{% if contact.email %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>Phone</dt><dd>{{ contact.phone ?? '—' }}</dd></div>
+        <div><dt>Notes</dt><dd class="prewrap">{{ contact.notes ?? '—' }}</dd></div>
+    </dl>
+    <div class="heading"><h2>Deals</h2><a href="{{ path('app_deal_new', {contact: contact.id}) }}">Add deal</a></div>
+    {{ include('_partials/deals.html.twig', {deals: contact.deals}) }}
+{% endblock %}

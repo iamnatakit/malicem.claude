@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+{% block title %}Contacts{% endblock %}
+{% block body %}
+    <div class="heading"><h1>Contacts</h1><a class="button" href="{{ path('app_contact_new') }}">New contact</a></div>
+    {{ include('_partials/search.html.twig', {placeholder: 'Search name, email or company'}) }}
+    {{ include('_partials/contacts.html.twig', {contacts: page.items, empty: q ? 'No contacts match your search.' : 'No contacts yet.'}) }}
+    {{ include('_partials/pagination.html.twig') }}
+{% endblock %}

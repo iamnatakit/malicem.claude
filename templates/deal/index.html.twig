@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block title %}Deals{% endblock %}
+{% block body %}
+    <div class="heading"><h1>Deals</h1><a class="button" href="{{ path('app_deal_new') }}">New deal</a></div>
+    <nav class="tabs" aria-label="Filter by stage">
+        <a href="{{ path('app_deal_index', q ? {q: q} : {}) }}"{% if not stage %} aria-current="true"{% endif %}>All</a>
+        {% for item in stages %}
+            <a href="{{ path('app_deal_index', {stage: item.value}|merge(q ? {q: q} : {})) }}"{% if stage == item %} aria-current="true"{% endif %}>{{ item.label }} ({{ summary[item.value].count }})</a>
+        {% endfor %}
+    </nav>
+    {{ include('_partials/search.html.twig', {placeholder: 'Search deal or company'}) }}
+    {{ include('_partials/deals.html.twig', {deals: page.items, empty: q or stage ? 'No deals match this filter.' : 'No deals yet.'}) }}
+    {{ include('_partials/pagination.html.twig') }}
+{% endblock %}

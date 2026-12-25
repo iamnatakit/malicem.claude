@@ -1,0 +1,5 @@
+<form class="search" role="search">
+    {% if stage|default %}<input type="hidden" name="stage" value="{{ stage.value }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}">
+    <button class="secondary">Search</button>
+</form>

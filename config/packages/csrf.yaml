@@ -1,0 +1,6 @@
+# Session-based CSRF tokens. They need no JavaScript.
+framework:
+    csrf_protection: true
+    form:
+        csrf_protection:
+            enabled: true

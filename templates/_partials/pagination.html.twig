@@ -1,0 +1,8 @@
+{% if page.lastPage > 1 %}
+    {% set params = app.request.query.all %}
+    <nav class="pagination" aria-label="Pages">
+        {% if page.number > 1 %}<a rel="prev" href="{{ path(app.current_route, params|merge({page: page.number - 1})) }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.lastPage }}</span>
+        {% if page.number < page.lastPage %}<a rel="next" href="{{ path(app.current_route, params|merge({page: page.number + 1})) }}">Next</a>{% endif %}
+    </nav>
+{% endif %}

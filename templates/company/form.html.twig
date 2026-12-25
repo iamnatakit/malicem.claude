@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% set heading = company.id ? 'Edit company' : 'New company' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block body %}
+    <h1>{{ heading }}</h1>
+    {{ form_start(form, {attr: {class: 'card'}}) }}
+        {{ form_errors(form) }}
+        {{ form_rest(form) }}
+        <div class="actions">
+            <button>Save</button>
+            <a href="{{ company.id ? path('app_company_show', {id: company.id}) : path('app_company_index') }}">Cancel</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

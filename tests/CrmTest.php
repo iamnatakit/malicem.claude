@@ -1,0 +1,173 @@
+<?php
+
+namespace App\Tests;
+
+use App\Entity\Company;
+use App\Entity\Contact;
+use App\Entity\Deal;
+use App\Enum\DealStage;
+
+final class CrmTest extends CrmTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->client->loginUser($this->user);
+    }
+
+    public function testCreateCompanyThenContactThenDeal(): void
+    {
+        $this->client->request('GET', '/companies/new');
+        $this->client->submitForm('Save', ['company[name]' => 'Acme', 'company[website]' => 'acme.example.com']);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('h1', 'Acme');
+        self::assertSelectorExists('a[href="https://acme.example.com"]');
+
+        // "Add contact" preselects the company, and "Add deal" on the contact preselects both.
+        $this->client->clickLink('Add contact');
+        $this->client->submitForm('Save', ['contact[firstName]' => 'Grace', 'contact[lastName]' => 'Hopper']);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('h1', 'Grace Hopper');
+
+        $this->client->clickLink('Add deal');
+        $this->client->submitForm('Save', ['deal[title]' => 'Big order', 'deal[amount]' => '1234.50', 'deal[expectedCloseDate]' => '2027-01-31']);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.details', '$1,234.50');
+        self::assertSelectorTextContains('.details', '31 Jan 2027');
+
+        $deal = $this->em->getRepository(Deal::class)->findOneBy(['title' => 'Big order']);
+        self::assertSame('Acme', $deal->getCompany()->getName());
+        self::assertSame('Grace Hopper', $deal->getContact()->getFullName());
+    }
+
+    public function testInvalidInputIsReportedAndNotSaved(): void
+    {
+        $this->client->request('GET', '/companies/new');
+        $this->client->submitForm('Save', ['company[name]' => '', 'company[website]' => 'javascript:alert(1)']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorCount(2, '[aria-invalid]');
+
+        $this->client->request('GET', '/deals/new');
+        $this->client->submitForm('Save', ['deal[title]' => 'Bad', 'deal[amount]' => '-5']);
+        self::assertResponseStatusCodeSame(422);
+
+        $this->client->request('GET', '/deals/new');
+        $this->client->submitForm('Save', ['deal[title]' => 'Bad', 'deal[amount]' => '']);
+        self::assertResponseStatusCodeSame(422);
+
+        self::assertSame(0, $this->em->getRepository(Company::class)->count());
+        self::assertSame(0, $this->em->getRepository(Deal::class)->count());
+    }
+
+    public function testEditContact(): void
+    {
+        $contact = $this->contact('Grace', 'Hoper');
+        $this->save($contact);
+
+        $this->client->request('GET', '/contacts/'.$contact->getId().'/edit');
+        $this->client->submitForm('Save', ['contact[lastName]' => 'Hopper']);
+        $this->client->followRedirect();
+
+        self::assertSelectorTextContains('h1', 'Grace Hopper');
+    }
+
+    public function testSearchTreatsWildcardsLiterally(): void
+    {
+        $this->save($this->company('Acme'), $this->company('100% Wool'), $this->contact('Grace', 'Hopper'));
+
+        $this->client->request('GET', '/companies?q=ACM');
+        self::assertSelectorCount(1, 'tbody a');
+        $this->client->request('GET', '/companies?q=%25');
+        self::assertSelectorCount(1, 'tbody a');
+        self::assertSelectorTextContains('tbody', '100% Wool');
+        $this->client->request('GET', '/contacts?q=grace+hop');
+        self::assertSelectorCount(1, 'tbody a');
+        $this->client->request('GET', '/deals?q=nothing');
+        self::assertSelectorTextContains('tbody', 'No deals match this filter.');
+    }
+
+    public function testListsArePaginated(): void
+    {
+        $this->save(...array_map(fn (int $i) => $this->company(sprintf('Company %02d', $i)), range(1, 30)));
+
+        $this->client->request('GET', '/companies?q=company');
+        self::assertSelectorCount(25, 'tbody tr');
+        $this->client->clickLink('Next');
+        self::assertSelectorCount(5, 'tbody tr');
+        self::assertSelectorTextContains('.pagination', 'Page 2 of 2');
+
+        $this->client->request('GET', '/companies?page=999');
+        self::assertSelectorCount(5, 'tbody tr');
+    }
+
+    public function testMovingDealUpdatesDashboardAndStageFilter(): void
+    {
+        $deal = $this->deal('Big order', '1000.25');
+        $this->save($deal, $this->deal('Small order', '99.50'));
+
+        $this->client->request('GET', '/');
+        self::assertSelectorTextContains('.stats', '$1,099.75');
+
+        $this->client->request('GET', '/deals/'.$deal->getId());
+        $this->client->submitForm('Move', ['stage' => 'won']);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.details', 'Won');
+
+        $this->client->request('GET', '/');
+        self::assertSelectorTextContains('.stats > div:nth-child(1)', '$99.50');
+        self::assertSelectorTextContains('.stats > div:nth-child(2)', '$1,000.25');
+        // The won deal is no longer in "Closing soonest".
+        self::assertSelectorTextNotContains('main', 'Big order');
+
+        $this->client->request('GET', '/deals?stage=won');
+        self::assertSelectorCount(1, 'tbody a');
+    }
+
+    public function testDeletingCompanyKeepsItsContactsAndDeals(): void
+    {
+        $company = $this->company('Acme');
+        $contact = $this->contact('Grace', 'Hopper')->setCompany($company);
+        $deal = $this->deal('Big order', '10')->setCompany($company)->setContact($contact);
+        $this->save($company, $contact, $deal);
+        $this->em->clear();
+
+        $this->client->request('GET', '/companies/'.$company->getId());
+        $this->client->submitForm('Delete');
+        self::assertResponseRedirects('/companies');
+
+        $this->em->clear();
+        self::assertSame(0, $this->em->getRepository(Company::class)->count());
+        self::assertNull($this->em->find(Contact::class, $contact->getId())->getCompany());
+        self::assertNull($this->em->find(Deal::class, $deal->getId())->getCompany());
+        self::assertNotNull($this->em->find(Deal::class, $deal->getId())->getContact());
+    }
+
+    public function testStateChangesNeedCsrfToken(): void
+    {
+        $deal = $this->deal('Big order', '10');
+        $this->save($deal);
+
+        $this->client->request('POST', '/deals/'.$deal->getId().'/delete');
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('POST', '/deals/'.$deal->getId().'/stage', ['stage' => 'won']);
+        self::assertResponseStatusCodeSame(403);
+
+        $this->em->clear();
+        self::assertSame(DealStage::Lead, $this->em->find(Deal::class, $deal->getId())->getStage());
+    }
+
+    private function company(string $name): Company
+    {
+        return (new Company())->setName($name);
+    }
+
+    private function contact(string $firstName, string $lastName): Contact
+    {
+        return (new Contact())->setFirstName($firstName)->setLastName($lastName);
+    }
+
+    private function deal(string $title, string $amount): Deal
+    {
+        return (new Deal())->setTitle($title)->setAmount($amount)->setExpectedCloseDate(new \DateTimeImmutable('2027-01-31'));
+    }
+}
