@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Entity\Tenant;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -29,12 +30,23 @@ final class CreateUserCommand extends Command
     protected function configure(): void
     {
         $this->addArgument('email', InputArgument::REQUIRED, 'The email address used to sign in');
+        $this->addArgument('tenant', InputArgument::REQUIRED, 'The ID of the tenant the user belongs to');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $user = new User($input->getArgument('email'));
+
+        $tenants = $this->em->getRepository(Tenant::class);
+        $tenant = $tenants->findOneBy(['id' => (int) $input->getArgument('tenant')]);
+        if (null === $tenant) {
+            $io->error('Unknown tenant ID. Create a tenant with app:tenant:create, or use one of these:');
+            $io->listing(array_map(static fn (Tenant $t) => $t->getId().': '.$t->getName(), $tenants->findBy([], ['id' => 'ASC'])));
+
+            return Command::FAILURE;
+        }
+
+        $user = new User($input->getArgument('email'), $tenant);
 
         $violations = $this->validator->validate($user);
         if (\count($violations) > 0) {
@@ -57,7 +69,7 @@ final class CreateUserCommand extends Command
         $this->em->persist($user);
         $this->em->flush();
 
-        $io->success(sprintf('Created user %s.', $user->getEmail()));
+        $io->success(sprintf('Created user %s in %s.', $user->getEmail(), $tenant->getName()));
 
         return Command::SUCCESS;
     }

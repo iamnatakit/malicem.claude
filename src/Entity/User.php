@@ -28,8 +28,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private string $password = '';
 
-    public function __construct(string $email)
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private Tenant $tenant;
+
+    public function __construct(string $email, Tenant $tenant)
     {
+        $this->tenant = $tenant;
         $this->email = self::normalizeEmail($email);
     }
 
@@ -41,6 +46,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getTenant(): Tenant
+    {
+        return $this->tenant;
     }
 
     public function getEmail(): string
@@ -78,13 +88,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    /** Keeps the password hash out of the session. */
+    /**
+     * Keeps the password hash and the tenant out of the session.
+     * Symfony reloads the user on every request, so both always come from the database.
+     */
     public function __serialize(): array
     {
-        $data = (array) $this;
-        $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
+        return [
+            'id' => $this->id,
+            'email' => $this->email,
+            'roles' => $this->roles,
+            'password' => hash('crc32c', $this->password),
+        ];
+    }
 
-        return $data;
+    public function __unserialize(array $data): void
+    {
+        $this->id = $data['id'];
+        $this->email = $data['email'];
+        $this->roles = $data['roles'];
+        $this->password = $data['password'];
     }
 
     #[\Deprecated]

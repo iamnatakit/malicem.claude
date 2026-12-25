@@ -17,7 +17,7 @@
                         <a href="{{ path(prefix == 'app_dashboard' ? prefix : prefix ~ '_index') }}"{% if route starts with prefix %} aria-current="page"{% endif %}>{{ label }}</a>
                     {% endfor %}
                 </nav>
-                <span class="account">{{ app.user.userIdentifier }} <a href="{{ logout_path('main') }}">ออกจากระบบ</a></span>
+                <span class="account"><strong>{{ app.user.tenant.name }}</strong> · {{ app.user.userIdentifier }} <a href="{{ logout_path('main') }}">ออกจากระบบ</a></span>
             </header>
         {% endif %}
         <main>

@@ -4,13 +4,17 @@ namespace App\Entity;
 
 use App\Enum\DealStage;
 use App\Repository\DealRepository;
+use App\Tenancy\TenantOwned;
+use App\Tenancy\TenantOwnedTrait;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: DealRepository::class)]
-class Deal
+class Deal implements TenantOwned
 {
+    use TenantOwnedTrait;
+
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
     private ?int $id = null;
 

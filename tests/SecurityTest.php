@@ -2,6 +2,7 @@
 
 namespace App\Tests;
 
+use App\Entity\Tenant;
 use App\Entity\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -56,18 +57,27 @@ final class SecurityTest extends CrmTestCase
         self::assertSelectorTextContains('[role=alert]', 'เข้าสู่ระบบผิดหลายครั้งเกินไป');
     }
 
-    public function testCreateUserCommand(): void
+    public function testCreateTenantAndUserCommands(): void
     {
-        $tester = new CommandTester((new Application(static::$kernel))->find('app:user:create'));
+        $application = new Application(static::$kernel);
 
-        self::assertSame(1, $tester->execute(['email' => 'not-an-email']));
-        self::assertSame(1, $tester->execute(['email' => self::EMAIL]), 'duplicate email');
+        $tester = new CommandTester($application->find('app:tenant:create'));
+        self::assertSame(1, $tester->execute(['name' => ' ']));
+        self::assertSame(1, $tester->execute(['name' => 'Tenant A']), 'duplicate name');
+        self::assertSame(0, $tester->execute(['name' => 'Tenant B']));
+        $tenant = $this->em->getRepository(Tenant::class)->findOneBy(['name' => 'Tenant B']);
+
+        $tester = new CommandTester($application->find('app:user:create'));
+        self::assertSame(1, $tester->execute(['email' => 'new@example.com', 'tenant' => '999']), 'unknown tenant');
+        self::assertStringContainsString('Tenant B', $tester->getDisplay());
+        self::assertSame(1, $tester->execute(['email' => 'not-an-email', 'tenant' => $tenant->getId()]));
+        self::assertSame(1, $tester->execute(['email' => self::EMAIL, 'tenant' => $tenant->getId()]), 'duplicate email');
 
         $tester->setInputs(['short']);
-        self::assertSame(1, $tester->execute(['email' => 'new@example.com']));
+        self::assertSame(1, $tester->execute(['email' => 'new@example.com', 'tenant' => $tenant->getId()]));
 
         $tester->setInputs(['a long enough password']);
-        self::assertSame(0, $tester->execute(['email' => 'New@Example.com']));
-        self::assertNotNull($this->em->getRepository(User::class)->findOneBy(['email' => 'new@example.com']));
+        self::assertSame(0, $tester->execute(['email' => 'New@Example.com', 'tenant' => $tenant->getId()]));
+        self::assertSame($tenant, $this->em->getRepository(User::class)->findOneBy(['email' => 'new@example.com'])->getTenant());
     }
 }

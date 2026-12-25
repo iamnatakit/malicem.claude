@@ -8,12 +8,14 @@ use App\Form\DealType;
 use App\Repository\CompanyRepository;
 use App\Repository\ContactRepository;
 use App\Repository\DealRepository;
+use App\Security\TenantVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/deals', name: 'app_deal_')]
 final class DealController extends AbstractController
@@ -53,18 +55,21 @@ final class DealController extends AbstractController
     }
 
     #[Route('/{id}', name: 'show', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[IsGranted(TenantVoter::VIEW, 'deal', statusCode: 404)]
     public function show(Deal $deal): Response
     {
         return $this->render('deal/show.html.twig', ['deal' => $deal, 'stages' => DealStage::cases()]);
     }
 
     #[Route('/{id}/edit', name: 'edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[IsGranted(TenantVoter::EDIT, 'deal', statusCode: 404)]
     public function edit(Deal $deal, Request $request, EntityManagerInterface $em): Response
     {
         return $this->handleForm($deal, $request, $em);
     }
 
     #[Route('/{id}/stage', name: 'stage', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(TenantVoter::EDIT, 'deal', statusCode: 404)]
     public function moveToStage(Deal $deal, Request $request, EntityManagerInterface $em): Response
     {
         $this->denyUnlessTokenValid('stage'.$deal->getId(), $request);
@@ -79,6 +84,7 @@ final class DealController extends AbstractController
     }
 
     #[Route('/{id}/delete', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(TenantVoter::DELETE, 'deal', statusCode: 404)]
     public function delete(Deal $deal, Request $request, EntityManagerInterface $em): Response
     {
         $this->denyUnlessTokenValid('delete'.$deal->getId(), $request);
