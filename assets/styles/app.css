@@ -39,7 +39,7 @@ button, .button { font: inherit; font-weight: 600; padding: 7px 14px; border: 1p
 .secondary { background: transparent; color: var(--accent); }
 .danger { background: transparent; color: var(--danger); border-color: var(--danger); }
 input, select, textarea { font: inherit; width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
-[aria-invalid] { border-color: var(--danger); }
+[aria-invalid], [aria-invalid] select { border-color: var(--danger); }
 .field { margin-bottom: 16px; }
 .field label { display: block; margin-bottom: 4px; font-weight: 600; font-size: .9rem; }
 .field ul { margin: 4px 0 0; padding: 0; list-style: none; color: var(--danger); font-size: .9rem; }
@@ -47,6 +47,7 @@ input, select, textarea { font: inherit; width: 100%; padding: 7px 10px; border:
 .card, .stats > div, .table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .card { padding: 20px; margin: 0 0 24px; }
 form.card { max-width: 560px; }
+.date-fields { display: grid; grid-template-columns: 1fr 2fr 1.3fr; gap: 8px; }
 .help-text { margin-top: 4px; color: var(--muted); font-size: .9rem; }
 .error-page { max-width: 560px; margin: 10vh auto 0; }
 .login { max-width: 380px !important; margin: 10vh auto 0; }

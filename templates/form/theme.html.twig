@@ -9,3 +9,11 @@
         {%- if not valid %}<div id="{{ id }}_error">{{ form_errors(form) }}</div>{% endif -%}
     </div>
 {% endblock %}
+
+{% block buddhist_date_widget %}
+    <div class="date-fields" role="group" aria-labelledby="{{ id }}_label" {{ block('widget_container_attributes') }}>
+        {{- form_widget(form.day, {attr: {'aria-label': 'วัน'}}) }}
+        {{- form_widget(form.month, {attr: {'aria-label': 'เดือน'}}) }}
+        {{- form_widget(form.year, {attr: {'aria-label': 'ปี พ.ศ.'}}) -}}
+    </div>
+{% endblock %}

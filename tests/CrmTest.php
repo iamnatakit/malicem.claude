@@ -30,7 +30,7 @@ final class CrmTest extends CrmTestCase
         self::assertSelectorTextContains('h1', 'Grace Hopper');
 
         $this->client->clickLink('เพิ่มดีล');
-        $this->client->submitForm('บันทึก', ['deal[title]' => 'Big order', 'deal[amount]' => '1234.50', 'deal[expectedCloseDate]' => '2027-01-31']);
+        $this->client->submitForm('บันทึก', ['deal[title]' => 'Big order', 'deal[amount]' => '1234.50', ...$this->dateFields(31, 1, 2027)]);
         $this->client->followRedirect();
         self::assertSelectorTextContains('.details', '฿1,234.50');
         self::assertSelectorTextContains('.details', '31 ม.ค. 2570');
@@ -54,7 +54,7 @@ final class CrmTest extends CrmTestCase
         self::assertResponseStatusCodeSame(422);
 
         $this->client->request('GET', '/deals/new');
-        $this->client->submitForm('บันทึก', ['deal[title]' => 'Bad', 'deal[amount]' => 'abc', 'deal[expectedCloseDate]' => 'abc']);
+        $this->client->submitForm('บันทึก', ['deal[title]' => 'Bad', 'deal[amount]' => 'abc', ...$this->dateFields(31, 2, 2027)]);
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('#deal_amount_error', 'กรุณากรอกเป็นตัวเลข');
         self::assertSelectorTextContains('#deal_expectedCloseDate_error', 'กรุณากรอกวันที่ให้ถูกต้อง');
@@ -68,14 +68,28 @@ final class CrmTest extends CrmTestCase
         self::assertSame(0, $this->em->getRepository(Deal::class)->count());
     }
 
-    public function testBuddhistYearInDateFieldIsRejected(): void
+    public function testDateFieldShowsBuddhistYearsAndKeepsOldDates(): void
     {
-        $this->client->request('GET', '/deals/new');
-        $this->client->submitForm('บันทึก', ['deal[title]' => 'Bad', 'deal[amount]' => '1', 'deal[expectedCloseDate]' => '2570-01-31']);
+        $deal = $this->deal('Old deal', '10')->setExpectedCloseDate(new \DateTimeImmutable('2001-04-13'));
+        $this->save($deal);
 
+        $this->client->request('GET', '/deals/'.$deal->getId().'/edit');
+        self::assertSelectorTextSame('#deal_expectedCloseDate_month option[selected]', 'เมษายน');
+        self::assertSelectorTextSame('#deal_expectedCloseDate_year option[selected]', '2544');
+        $this->client->submitForm('บันทึก');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.details', '13 เม.ย. 2544');
+
+        // Choosing no day, month and year clears the date; choosing only some is an error.
+        $this->client->clickLink('แก้ไข');
+        $this->client->submitForm('บันทึก', ['deal[expectedCloseDate][day]' => '']);
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('#deal_expectedCloseDate_error', 'ปีเป็น ค.ศ.');
-        self::assertSelectorExists('#deal_expectedCloseDate[aria-describedby="deal_expectedCloseDate_help deal_expectedCloseDate_error"]');
+        self::assertSelectorTextContains('#deal_expectedCloseDate_error', 'กรุณากรอกวันที่ให้ถูกต้อง');
+        $this->client->submitForm('บันทึก', $this->dateFields('', '', ''));
+        self::assertResponseRedirects();
+
+        $this->em->clear();
+        self::assertNull($this->em->find(Deal::class, $deal->getId())->getExpectedCloseDate());
     }
 
     public function testEditContact(): void
@@ -173,6 +187,11 @@ final class CrmTest extends CrmTestCase
 
         $this->em->clear();
         self::assertSame(DealStage::Lead, $this->em->find(Deal::class, $deal->getId())->getStage());
+    }
+
+    private function dateFields(int|string $day, int|string $month, int|string $year): array
+    {
+        return ['deal[expectedCloseDate][day]' => $day, 'deal[expectedCloseDate][month]' => $month, 'deal[expectedCloseDate][year]' => $year];
     }
 
     private function company(string $name): Company

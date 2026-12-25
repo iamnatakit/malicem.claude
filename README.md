@@ -30,7 +30,7 @@ In production, also set `APP_ENV=prod` and run `php bin/console asset-map:compil
 ## How it works
 
 - The interface is in Thai. Page text is in `templates/`, `src/Form/` and `src/Enum/DealStage.php`; validation and sign-in messages are in `translations/`.
-- Dates are shown with Buddhist years but stored, and usually entered, with Gregorian years. The browser controls the date field.
+- Dates are shown and entered with Buddhist years but stored with Gregorian years (`src/Form/BuddhistDateType.php`).
 - Error pages come from `templates/bundles/TwigBundle/Exception/error.html.twig`. In dev, preview them at `/_error/404`.
 - Every signed-in user can see and edit every record. There are no per-user permissions yet.
 - Deals move through Lead, Qualified, Proposal and Negotiation, and end as Won or Lost (`src/Enum/DealStage.php`).
