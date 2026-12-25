@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ email.subject }}{% endblock %}
+{% block body %}
+    <div class="heading">
+        <h1>{{ email.subject }}</h1>
+        {% if email.status.value == 'failed' %}
+            <form method="post" action="{{ path('app_email_resend', {id: email.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('resend' ~ email.id) }}">
+                <button>ส่งอีกครั้ง</button>
+            </form>
+        {% endif %}
+    </div>
+    <dl class="card details">
+        <div><dt>ถึง</dt><dd>{% if email.contact %}<a href="{{ path('app_contact_show', {id: email.contact.id}) }}">{{ email.contact.fullName }}</a> {% endif %}{{ email.recipient }}</dd></div>
+        <div><dt>ผู้ส่ง</dt><dd>{{ email.sender }}</dd></div>
+        <div><dt>สถานะ</dt><dd><span class="stage {{ email.status.value }}">{{ email.status.label }}</span></dd></div>
+        <div><dt>สร้างเมื่อ</dt><dd>{{ email.createdAt|format_datetime('medium', 'short', timezone=app_timezone, calendar='traditional') }}</dd></div>
+        <div><dt>ส่งเมื่อ</dt><dd>{{ email.sentAt ? email.sentAt|format_datetime('medium', 'short', timezone=app_timezone, calendar='traditional') : '—' }}</dd></div>
+    </dl>
+    <div class="card prewrap">{{ email.body }}</div>
+{% endblock %}

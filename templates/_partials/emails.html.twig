@@ -1,0 +1,18 @@
+<div class="table-wrap">
+<table>
+    <thead><tr><th>หัวข้อ</th><th>ถึง</th><th>ผู้ส่ง</th><th>สถานะ</th><th>วันที่</th></tr></thead>
+    <tbody>
+    {% for email in emails %}
+        <tr>
+            <td><a href="{{ path('app_email_show', {id: email.id}) }}">{{ email.subject }}</a></td>
+            <td>{{ email.recipient }}</td>
+            <td>{{ email.sender }}</td>
+            <td><span class="stage {{ email.status.value }}">{{ email.status.label }}</span></td>
+            <td class="nowrap">{{ email.createdAt|format_datetime('medium', 'short', timezone=app_timezone, calendar='traditional') }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="empty">{{ empty|default('ยังไม่มีอีเมล') }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>

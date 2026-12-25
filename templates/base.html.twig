@@ -13,7 +13,7 @@
             <header class="topbar">
                 <a class="brand" href="{{ path('app_dashboard') }}">Malicem CRM</a>
                 <nav aria-label="เมนูหลัก">
-                    {% for prefix, label in {app_dashboard: 'ภาพรวม', app_company: 'บริษัท', app_contact: 'ผู้ติดต่อ', app_deal: 'ดีล'} %}
+                    {% for prefix, label in {app_dashboard: 'ภาพรวม', app_company: 'บริษัท', app_contact: 'ผู้ติดต่อ', app_deal: 'ดีล', app_email: 'อีเมล'} %}
                         <a href="{{ path(prefix == 'app_dashboard' ? prefix : prefix ~ '_index') }}"{% if route starts with prefix %} aria-current="page"{% endif %}>{{ label }}</a>
                     {% endfor %}
                 </nav>

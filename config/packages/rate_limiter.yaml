@@ -1,0 +1,15 @@
+framework:
+    rate_limiter:
+        # Emails per tenant. Protects the sending reputation that all tenants share.
+        tenant_email:
+            policy: sliding_window
+            limit: 200
+            interval: '1 hour'
+
+when@test:
+    framework:
+        rate_limiter:
+            tenant_email:
+                policy: sliding_window
+                limit: 3
+                interval: '1 hour'

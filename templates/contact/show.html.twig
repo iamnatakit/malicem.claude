@@ -4,6 +4,7 @@
     <div class="heading">
         <h1>{{ contact.fullName }}</h1>
         <div class="actions">
+            {% if contact.email %}<a class="button" href="{{ path('app_email_new', {id: contact.id}) }}">ส่งอีเมล</a>{% endif %}
             <a class="button secondary" href="{{ path('app_contact_edit', {id: contact.id}) }}">แก้ไข</a>
             {{ include('_partials/delete.html.twig', {type: 'contact', label: 'ผู้ติดต่อ', id: contact.id}) }}
         </div>
@@ -17,4 +18,6 @@
     </dl>
     <div class="heading"><h2>ดีล</h2><a href="{{ path('app_deal_new', {contact: contact.id}) }}">เพิ่มดีล</a></div>
     {{ include('_partials/deals.html.twig', {deals: contact.deals}) }}
+    <h2>อีเมลที่ส่ง</h2>
+    {{ include('_partials/emails.html.twig', {emails: contact.emails}) }}
 {% endblock %}

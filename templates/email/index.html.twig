@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+{% block title %}อีเมลที่ส่ง{% endblock %}
+{% block body %}
+    <h1>อีเมลที่ส่ง</h1>
+    {{ include('_partials/search.html.twig', {placeholder: 'ค้นหาหัวข้อหรือผู้รับ'}) }}
+    {{ include('_partials/emails.html.twig', {emails: page.items, empty: q ? 'ไม่พบอีเมลที่ค้นหา' : 'ยังไม่มีอีเมล ส่งได้จากหน้าผู้ติดต่อ'}) }}
+    {{ include('_partials/pagination.html.twig') }}
+{% endblock %}

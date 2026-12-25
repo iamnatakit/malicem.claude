@@ -9,7 +9,8 @@ use Doctrine\ORM\Query\Filter\SQLFilter;
  * Limits every ORM query on tenant-owned records to the current tenant.
  *
  * It is always on and matches nothing until TenantContext names a tenant.
- * Raw SQL bypasses it, so raw queries must filter by tenant_id themselves.
+ * Raw SQL bypasses it, so raw queries must filter by tenant_id themselves. So does find() when
+ * the record is already in memory; use findOneBy() in code that switches tenants.
  */
 final class TenantFilter extends SQLFilter
 {

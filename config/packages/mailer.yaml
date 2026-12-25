@@ -1,0 +1,5 @@
+framework:
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
+        # SendContactEmailHandler already runs in the queue, so it must learn right away whether sending worked.
+        message_bus: false

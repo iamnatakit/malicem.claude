@@ -52,12 +52,18 @@ class Contact implements TenantOwned
     #[ORM\OrderBy(['id' => 'DESC'])]
     private Collection $deals;
 
+    /** @var Collection<int, OutgoingEmail> */
+    #[ORM\OneToMany(targetEntity: OutgoingEmail::class, mappedBy: 'contact')]
+    #[ORM\OrderBy(['id' => 'DESC'])]
+    private Collection $emails;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
     public function __construct()
     {
         $this->deals = new ArrayCollection();
+        $this->emails = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
     }
 
@@ -161,6 +167,12 @@ class Contact implements TenantOwned
         return $this->deals;
     }
 
+    /** @return Collection<int, OutgoingEmail> */
+    public function getEmails(): Collection
+    {
+        return $this->emails;
+    }
+
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
@@ -171,6 +183,9 @@ class Contact implements TenantOwned
     public function unlinkRelated(): void
     {
         foreach ($this->deals as $item) {
+            $item->setContact(null);
+        }
+        foreach ($this->emails as $item) {
             $item->setContact(null);
         }
     }

@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+{% block title %}ส่งอีเมล{% endblock %}
+{% block body %}
+    <h1>ส่งอีเมลถึง {{ contact.fullName }}</h1>
+    {{ form_start(form, {attr: {class: 'card'}}) }}
+        {{ form_errors(form) }}
+        <dl class="details">
+            <div><dt>ถึง</dt><dd>{{ contact.email }}</dd></div>
+            <div><dt>ผู้รับจะตอบกลับมาที่</dt><dd>{{ app.user.userIdentifier }}</dd></div>
+        </dl>
+        {{ form_rest(form) }}
+        <div class="actions">
+            <button>ส่ง</button>
+            <a href="{{ path('app_contact_show', {id: contact.id}) }}">ยกเลิก</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}
