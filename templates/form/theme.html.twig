@@ -3,7 +3,9 @@
 {% block form_row %}
     <div class="field">
         {{- form_label(form) }}
-        {{- form_widget(form, not valid ? {attr: {'aria-invalid': 'true', 'aria-describedby': id ~ '_error'}} : {}) }}
+        {%- set described_by = [help ? id ~ '_help', not valid ? id ~ '_error']|filter(v => v)|join(' ') -%}
+        {{- form_widget(form, {attr: (described_by ? {'aria-describedby': described_by} : {})|merge(not valid ? {'aria-invalid': 'true'} : {})}) }}
+        {{- form_help(form) }}
         {%- if not valid %}<div id="{{ id }}_error">{{ form_errors(form) }}</div>{% endif -%}
     </div>
 {% endblock %}

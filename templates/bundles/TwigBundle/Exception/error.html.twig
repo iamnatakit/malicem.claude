@@ -1,0 +1,30 @@
+{# Stands alone instead of extending base.html.twig, so it still renders when the user or database cannot be loaded. #}
+{% set pages = {
+    403: ['ไม่สามารถทำรายการนี้ได้', 'คุณอาจไม่มีสิทธิ์ หรือหน้าเดิมหมดอายุ กรุณากลับไปเปิดหน้าเดิมใหม่แล้วลองอีกครั้ง'],
+    404: ['ไม่พบหน้าที่ต้องการ', 'ลิงก์อาจไม่ถูกต้อง หรือข้อมูลนี้ถูกลบไปแล้ว'],
+    503: ['ระบบปิดให้บริการชั่วคราว', 'กรุณาลองใหม่อีกครั้งในภายหลัง'],
+} %}
+{% set fallback = status_code >= 500
+    ? ['ระบบขัดข้อง', 'กรุณาลองใหม่อีกครั้ง หากยังพบปัญหาให้แจ้งผู้ดูแลระบบ']
+    : ['ไม่สามารถดำเนินการตามคำขอได้', 'กรุณาตรวจสอบแล้วลองใหม่อีกครั้ง'] %}
+{% set page = pages[status_code] ?? fallback %}
+<!DOCTYPE html>
+<html lang="th">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex">
+        <title>{{ page[0] }} · Malicem CRM</title>
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    </head>
+    <body>
+        <main>
+            <div class="card error-page">
+                <h1>{{ page[0] }}</h1>
+                <p>{{ page[1] }}</p>
+                <p class="empty">รหัสข้อผิดพลาด {{ status_code }}</p>
+                <a class="button" href="{{ path('app_dashboard') }}">กลับไปหน้าภาพรวม</a>
+            </div>
+        </main>
+    </body>
+</html>

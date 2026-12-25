@@ -7,7 +7,7 @@
             <td><a href="{{ path('app_deal_show', {id: deal.id}) }}">{{ deal.title }}</a></td>
             <td>{{ deal.company.name|default('—') }}</td>
             <td><span class="stage {{ deal.stage.value }}">{{ deal.stage.label }}</span></td>
-            <td>{{ deal.expectedCloseDate ? deal.expectedCloseDate|format_date('medium') : '—' }}</td>
+            <td>{{ deal.expectedCloseDate ? deal.expectedCloseDate|format_date('medium', calendar='traditional') : '—' }}</td>
             <td class="num">{{ deal.amount|format_currency(app_currency) }}</td>
         </tr>
     {% else %}

@@ -27,6 +27,8 @@ class Deal
     private ?DealStage $stage = DealStage::Lead;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    // Browsers submit Gregorian years, so a year this large is a Buddhist year typed by mistake.
+    #[Assert\LessThan('2400-01-01', message: 'ปีนี้น่าจะเป็น พ.ศ. กรุณากรอกปีเป็น ค.ศ. เช่น 2027 คือ พ.ศ. 2570')]
     private ?\DateTimeImmutable $expectedCloseDate = null;
 
     #[ORM\Column(type: 'text', nullable: true)]

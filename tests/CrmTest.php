@@ -33,7 +33,7 @@ final class CrmTest extends CrmTestCase
         $this->client->submitForm('บันทึก', ['deal[title]' => 'Big order', 'deal[amount]' => '1234.50', 'deal[expectedCloseDate]' => '2027-01-31']);
         $this->client->followRedirect();
         self::assertSelectorTextContains('.details', '฿1,234.50');
-        self::assertSelectorTextContains('.details', '31 ม.ค. 2027');
+        self::assertSelectorTextContains('.details', '31 ม.ค. 2570');
 
         $deal = $this->em->getRepository(Deal::class)->findOneBy(['title' => 'Big order']);
         self::assertSame('Acme', $deal->getCompany()->getName());
@@ -66,6 +66,16 @@ final class CrmTest extends CrmTestCase
 
         self::assertSame(0, $this->em->getRepository(Company::class)->count());
         self::assertSame(0, $this->em->getRepository(Deal::class)->count());
+    }
+
+    public function testBuddhistYearInDateFieldIsRejected(): void
+    {
+        $this->client->request('GET', '/deals/new');
+        $this->client->submitForm('บันทึก', ['deal[title]' => 'Bad', 'deal[amount]' => '1', 'deal[expectedCloseDate]' => '2570-01-31']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('#deal_expectedCloseDate_error', 'ปีเป็น ค.ศ.');
+        self::assertSelectorExists('#deal_expectedCloseDate[aria-describedby="deal_expectedCloseDate_help deal_expectedCloseDate_error"]');
     }
 
     public function testEditContact(): void

@@ -26,7 +26,7 @@ final class DealType extends AbstractType
             ->add('title', TextType::class, ['label' => 'ชื่อดีล'])
             ->add('amount', NumberType::class, ['label' => 'มูลค่า', 'input' => 'string', 'scale' => 2, 'html5' => true, 'attr' => ['min' => 0, 'step' => '0.01']])
             ->add('stage', EnumType::class, ['label' => 'ขั้น', 'class' => DealStage::class, 'choice_label' => static fn (DealStage $stage) => $stage->label()])
-            ->add('expectedCloseDate', DateType::class, ['label' => 'วันที่คาดว่าจะปิด', 'widget' => 'single_text', 'input' => 'datetime_immutable', 'required' => false])
+            ->add('expectedCloseDate', DateType::class, ['label' => 'วันที่คาดว่าจะปิด', 'help' => 'ถ้าช่องนี้แสดงปีเป็น ค.ศ. ให้กรอกเป็น ค.ศ. เช่น 2027 คือ พ.ศ. 2570', 'widget' => 'single_text', 'input' => 'datetime_immutable', 'required' => false])
             ->add('company', EntityType::class, [
                 'label' => 'บริษัท',
                 'class' => Company::class,
